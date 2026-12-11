@@ -17,7 +17,7 @@ if errorlevel 1 (
 )
 
 echo [1/3] Dang cai dat thu vien ung dung...
-call npm install
+call npm install --legacy-peer-deps
 if errorlevel 1 (
   echo [LOI] Cai dat thu vien that bai.
   pause
@@ -26,7 +26,7 @@ if errorlevel 1 (
 
 echo.
 echo [2/3] Dang cai dat Electron va Electron Builder...
-call npm install --no-save electron electron-builder
+call npm install --no-save --legacy-peer-deps electron electron-builder
 if errorlevel 1 (
   echo [LOI] Khong the tai Electron / Electron Builder. Kiem tra ket noi mang.
   pause
