@@ -8,7 +8,9 @@ files:
   - dist/**/*
   - electron/**/*
   - package.json
+  - '!**/node_modules/**/*'
 asar: true
+npmRebuild: false
 win:
   target:
     - target: nsis
@@ -31,6 +33,7 @@ nsis:
   uninstallerIcon: electron/resources/icon.ico
   installerHeaderIcon: electron/resources/icon.ico
   deleteAppDataOnUninstall: false
-  language: 1066
+  unicode: true
+  language: "1066"
 portable:
   artifactName: MPMS-Portable-${version}-${arch}.${ext}
