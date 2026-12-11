@@ -15,8 +15,8 @@
     "lint": "tsc --noEmit",
     "electron:dev": "electron . --dev",
     "electron:start": "vite build && electron .",
-    "electron:pack:win": "vite build && electron-builder --config electron-builder.yml --win --x64 --dir",
-    "electron:build:win": "vite build && electron-builder --config electron-builder.yml --win --x64"
+    "electron:pack:win": "vite build && electron-builder --config electron-builder.yml --win --x64 --dir --publish never",
+    "electron:build:win": "vite build && electron-builder --config electron-builder.yml --win --x64 --publish never"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

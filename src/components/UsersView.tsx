@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { DatabaseBackup, Plus, RotateCcw, Shield, Trash2, UserCheck, X } from 'lucide-react';
+import { DatabaseBackup, Pencil, Plus, RotateCcw, Shield, Trash2, UserCheck, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import type { UserRole } from '../types/pm';
+import type { UserAccount, UserRole } from '../types/pm';
 
 const ROLE_DESCRIPTIONS: Record<UserRole, string> = {
   'Quản trị viên': 'Toàn quyền quản lý dự án, công việc, nhân sự, ngân sách, báo cáo và phân quyền.',
@@ -26,12 +26,14 @@ export const UsersView: React.FC = () => {
   const [activeTool, setActiveTool] = useState<'accounts' | 'roles'>('accounts');
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState<{
+    id?: string;
     username: string;
     password: string;
     fullName: string;
     role: UserRole;
     employeeId: string;
     assignedProjectIds: string[];
+    active: boolean;
   }>({
     username: '',
     password: '123',
@@ -39,18 +41,35 @@ export const UsersView: React.FC = () => {
     role: 'Nhân viên',
     employeeId: '',
     assignedProjectIds: [],
+    active: true,
   });
 
   if (!db) return null;
 
   const openCreate = () => {
     setForm({
+      id: undefined,
       username: '',
       password: '123',
       fullName: '',
       role: 'Nhân viên',
       employeeId: db.employees[0]?.id ?? '',
       assignedProjectIds: [db.projects[0]?.id ?? ''],
+      active: true,
+    });
+    setModalOpen(true);
+  };
+
+  const openEdit = (u: UserAccount) => {
+    setForm({
+      id: u.id,
+      username: u.username,
+      password: u.password,
+      fullName: u.fullName,
+      role: u.role,
+      employeeId: u.employeeId,
+      assignedProjectIds: u.assignedProjectIds,
+      active: u.active,
     });
     setModalOpen(true);
   };
@@ -59,13 +78,14 @@ export const UsersView: React.FC = () => {
     e.preventDefault();
     if (!form.username.trim() || !form.fullName.trim()) return;
     saveUserAccount({
+      id: form.id,
       username: form.username.trim(),
       password: form.password || '123',
       fullName: form.fullName.trim(),
       role: form.role,
       employeeId: form.employeeId,
       assignedProjectIds: form.assignedProjectIds,
-      active: true,
+      active: form.active,
     });
     setModalOpen(false);
   };
@@ -190,6 +210,17 @@ export const UsersView: React.FC = () => {
                           ) : (
                             <span className="text-xs font-semibold text-emerald-700">Đang hoạt động</span>
                           )}
+                          {canManageAll && (
+                            <button
+                              type="button"
+                              onClick={() => openEdit(u)}
+                              aria-label={`Sửa tài khoản ${u.username}`}
+                              title="Sửa tài khoản"
+                              className="rounded p-1.5 text-slate-400 hover:text-blue-600"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
+                          )}
                           {canManageAll && !isCurrent && (
                             <button
                               type="button"
@@ -236,7 +267,9 @@ export const UsersView: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true">
           <div className="w-full max-w-md rounded-lg border border-slate-200 bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-              <h2 className="text-base font-bold text-slate-900">Tạo tài khoản mới</h2>
+              <h2 className="text-base font-bold text-slate-900">
+                {form.id ? 'Chỉnh sửa tài khoản' : 'Tạo tài khoản mới'}
+              </h2>
               <button type="button" onClick={() => setModalOpen(false)} aria-label="Đóng">
                 <X className="h-5 w-5 text-slate-400" />
               </button>
@@ -307,8 +340,8 @@ export const UsersView: React.FC = () => {
                 <button type="button" onClick={() => setModalOpen(false)} className="rounded border border-slate-300 px-4 py-2 text-xs font-medium">
                   Hủy
                 </button>
-                <button type="submit" className="rounded bg-blue-600 px-4 py-2 text-xs font-semibold text-white">
-                  Tạo tài khoản
+                <button type="submit" className="rounded bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700">
+                  {form.id ? 'Lưu thay đổi' : 'Tạo tài khoản'}
                 </button>
               </div>
             </form>
