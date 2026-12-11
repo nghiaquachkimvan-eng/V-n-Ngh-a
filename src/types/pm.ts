@@ -25,6 +25,13 @@ export type UserRole =
   | 'Nhân viên'
   | 'Người xem';
 
+export type StakeholderParty =
+  | 'Ban điều hành'
+  | 'Quản lý dự án'
+  | 'Đội ngũ triển khai'
+  | 'Đối tác & Nhà thầu'
+  | 'Chủ đầu tư & Giám sát';
+
 export type ResourceType = 'Máy móc' | 'Thiết bị' | 'Phần mềm' | 'Tài chính';
 
 export interface Department {
@@ -162,6 +169,8 @@ export interface UserAccount {
   password: string;
   fullName: string;
   role: UserRole;
+  partyGroup?: StakeholderParty;
+  organization?: string;
   employeeId: string;
   assignedProjectIds: string[];
   active: boolean;

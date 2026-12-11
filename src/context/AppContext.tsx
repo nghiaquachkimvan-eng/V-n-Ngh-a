@@ -31,6 +31,11 @@ import {
 } from '../utils/scheduling';
 import { exportFullWorkbookExcel } from '../utils/excelService';
 import {
+  resolveUserOrganization,
+  resolveUserParty,
+  validateUserAccountInput,
+} from '../utils/partyAuth';
+import {
   fetchServerSyncState,
   pushServerSyncState,
   subscribeServerSyncStream,
@@ -124,7 +129,7 @@ interface AppContextValue {
   deleteExpense: (expId: string) => void;
   updateProjectBudgetPlan: (projectId: string, plannedBudget: number, labor: number, equip: number, mat: number, inc: number) => void;
 
-  saveUserAccount: (u: Omit<UserAccount, 'id'> & { id?: string }) => void;
+  saveUserAccount: (u: Omit<UserAccount, 'id'> & { id?: string }) => boolean;
   deleteUserAccount: (userId: string) => void;
 
   applyImportedSnapshot: (nextDb: AppDatabaseSnapshot, summaryText: string) => void;
@@ -447,20 +452,33 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const login = useCallback(
     (username: string, password: string): boolean => {
       if (!db) return false;
-      const found = db.users.find(
-        (u) => u.username.toLowerCase() === username.trim().toLowerCase() && u.password === password && u.active
+      const matched = db.users.find(
+        (u) => u.username.trim().toLowerCase() === username.trim().toLowerCase() && u.password === password
       );
-      if (!found) {
+      if (!matched) {
         pushToast('error', 'Đăng nhập thất bại', 'Tên đăng nhập hoặc mật khẩu không chính xác.');
         return false;
       }
-      setActiveUserId(found.id);
-      saveSessionUserId(found.id);
+      if (!matched.active) {
+        pushToast('error', 'Tài khoản đang bị khóa', `Tài khoản "${matched.username}" đã bị Quản trị viên tạm khóa.`);
+        return false;
+      }
+      const party = resolveUserParty(matched);
+      const org = resolveUserOrganization(matched);
+      setActiveUserId(matched.id);
+      saveSessionUserId(matched.id);
       persistSnapshot((prev) => ({
         ...prev,
-        activityLogs: appendLog(prev, 'Đăng nhập', 'Tài khoản', found.fullName, `Đăng nhập với vai trò ${found.role}`, found),
+        activityLogs: appendLog(
+          prev,
+          'Đăng nhập',
+          'Tài khoản',
+          matched.fullName,
+          `${party} (${org}) · Vai trò: ${matched.role}`,
+          matched
+        ),
       }));
-      pushToast('success', 'Đăng nhập thành công', `Xin chào ${found.fullName} (${found.role})`);
+      pushToast('success', 'Đăng nhập thành công', `${matched.fullName} · ${party}`);
       return true;
     },
     [db, pushToast, persistSnapshot, appendLog]
@@ -469,15 +487,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const loginAsQuickUser = useCallback(
     (userId: string) => {
       if (!db) return;
-      const found = db.users.find((u) => u.id === userId && u.active);
+      const found = db.users.find((u) => u.id === userId);
       if (!found) return;
+      if (!found.active) {
+        pushToast('error', 'Tài khoản đang bị khóa', `Tài khoản "${found.username}" hiện chưa được kích hoạt.`);
+        return;
+      }
+      const party = resolveUserParty(found);
+      const org = resolveUserOrganization(found);
       setActiveUserId(found.id);
       saveSessionUserId(found.id);
       persistSnapshot((prev) => ({
         ...prev,
-        activityLogs: appendLog(prev, 'Đăng nhập', 'Tài khoản', found.fullName, `Chuyển đổi phiên làm việc (${found.role})`, found),
+        activityLogs: appendLog(
+          prev,
+          'Đăng nhập',
+          'Tài khoản',
+          found.fullName,
+          `Đăng nhập cổng ${party} (${org}) · ${found.role}`,
+          found
+        ),
       }));
-      pushToast('info', 'Đã chuyển tài khoản', `${found.fullName} · ${found.role}`);
+      pushToast('info', 'Đã chuyển tài khoản', `${found.fullName} · ${party}`);
     },
     [db, persistSnapshot, appendLog, pushToast]
   );
@@ -1222,18 +1253,44 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Users
   const saveUserAccount: AppContextValue['saveUserAccount'] = useCallback(
     (input) => {
-      if (!db || !canManageAll) return;
+      if (!db || !canManageAll) {
+        pushToast('error', 'Không có quyền', 'Chỉ Quản trị viên mới có quyền tạo hoặc chỉnh sửa tài khoản.');
+        return false;
+      }
+      const validation = validateUserAccountInput(input, db.users);
+      if (!validation.valid) {
+        pushToast('error', 'Thông tin tài khoản chưa hợp lệ', validation.error);
+        return false;
+      }
       const isEdit = Boolean(input.id);
       const id = input.id ?? `usr-${Date.now()}`;
-      const saved: UserAccount = { ...input, id };
+      const isSelf = id === activeUser?.id;
+      const party = resolveUserParty(input);
+      const org = resolveUserOrganization(input);
+      const saved: UserAccount = {
+        ...input,
+        id,
+        username: input.username.trim(),
+        fullName: input.fullName.trim(),
+        partyGroup: party,
+        organization: org,
+        active: isSelf ? true : input.active,
+      };
       persistSnapshot((prev) => ({
         ...prev,
         users: isEdit ? prev.users.map((u) => (u.id === id ? saved : u)) : [...prev.users, saved],
-        activityLogs: appendLog(prev, isEdit ? 'Cập nhật' : 'Tạo mới', 'Tài khoản', saved.fullName, `Vai trò: ${saved.role}`),
+        activityLogs: appendLog(
+          prev,
+          isEdit ? 'Cập nhật' : 'Tạo mới',
+          'Tài khoản',
+          `${saved.fullName} (${saved.username})`,
+          `Bên: ${party} · Đơn vị: ${org} · Vai trò: ${saved.role} · ${saved.active ? 'Hoạt động' : 'Tạm khóa'}`
+        ),
       }));
-      pushToast('success', 'Đã lưu tài khoản', `${saved.fullName} (${saved.role})`);
+      pushToast('success', isEdit ? 'Đã cập nhật tài khoản' : 'Đã tạo tài khoản mới', `${saved.fullName} · ${party}`);
+      return true;
     },
-    [db, canManageAll, persistSnapshot, appendLog, pushToast]
+    [db, canManageAll, activeUser, persistSnapshot, appendLog, pushToast]
   );
 
   const deleteUserAccount = useCallback(

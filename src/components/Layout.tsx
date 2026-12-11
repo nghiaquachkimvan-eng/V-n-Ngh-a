@@ -23,6 +23,7 @@ import {
 import { useApp } from '../context/AppContext';
 import type { AppRoute } from '../types/pm';
 import { exportFullWorkbookExcel } from '../utils/excelService';
+import { resolveUserParty } from '../utils/partyAuth';
 
 interface NavItem {
   id: AppRoute;
@@ -168,6 +169,9 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           {!collapsed && activeUser && (
             <div className="mb-2 px-1">
               <p className="truncate text-xs font-semibold text-white">{activeUser.fullName}</p>
+              <p className="truncate text-[11px] text-slate-300">
+                {resolveUserParty(activeUser)}
+              </p>
               <p className="truncate text-[11px] text-slate-400">{activeUser.role}</p>
             </div>
           )}
@@ -184,11 +188,12 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           <button
             type="button"
             onClick={logout}
-            aria-label="Đăng xuất khỏi hệ thống"
+            title={collapsed ? 'Đổi bên / Đăng nhập tài khoản khác' : undefined}
+            aria-label="Đổi bên đăng nhập hoặc đăng xuất"
             className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white whitespace-nowrap"
           >
             <LogOut className="h-4 w-4 shrink-0" />
-            {!collapsed && <span>Đăng xuất</span>}
+            {!collapsed && <span>Đổi bên / Đăng xuất</span>}
           </button>
         </div>
       </aside>
@@ -234,7 +239,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800"
               >
                 <LogOut className="h-4 w-4" />
-                <span>Đăng xuất ({activeUser?.fullName})</span>
+                <span>Đổi bên / Đăng xuất ({activeUser?.fullName})</span>
               </button>
             </div>
           </aside>
