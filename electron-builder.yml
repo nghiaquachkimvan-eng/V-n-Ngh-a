@@ -1,0 +1,36 @@
+appId: vn.enterprise.mpms
+productName: Multi-Project Management System
+copyright: Copyright © 2026 Enterprise Operations
+directories:
+  output: release
+  buildResources: electron/resources
+files:
+  - dist/**/*
+  - electron/**/*
+  - package.json
+asar: true
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+  icon: electron/resources/icon.ico
+  artifactName: MPMS-Setup-${version}-${arch}.${ext}
+  requestedExecutionLevel: asInvoker
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: MPMS - Quản Lý Tiến Độ Đa Dự Án
+  installerIcon: electron/resources/icon.ico
+  uninstallerIcon: electron/resources/icon.ico
+  installerHeaderIcon: electron/resources/icon.ico
+  deleteAppDataOnUninstall: false
+  language: 1066
+portable:
+  artifactName: MPMS-Portable-${version}-${arch}.${ext}

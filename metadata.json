@@ -1,0 +1,6 @@
+{
+  "name": "Multi-Project Management System",
+  "description": "Hệ thống quản lý tiến độ đa dự án chuyên nghiệp tích hợp quản trị dự án, công việc phân cấp, biểu đồ Gantt, nguồn lực, ngân sách, cảnh báo, báo cáo Excel 10 sheet và PDF.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

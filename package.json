@@ -1,0 +1,47 @@
+{
+  "name": "mpms-enterprise-desktop",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Multi-Project Management System — Hệ thống Quản lý Tiến độ Đa Dự án (Desktop Windows)",
+  "author": "MPMS Enterprise Operations",
+  "main": "electron/main.cjs",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx server.ts",
+    "start": "node server.ts",
+    "build": "vite build",
+    "preview": "vite preview",
+    "clean": "rm -rf dist release server.js",
+    "lint": "tsc --noEmit",
+    "electron:dev": "electron . --dev",
+    "electron:start": "vite build && electron .",
+    "electron:pack:win": "vite build && electron-builder --config electron-builder.yml --win --x64 --dir",
+    "electron:build:win": "vite build && electron-builder --config electron-builder.yml --win --x64"
+  },
+  "dependencies": {
+    "@google/genai": "^2.4.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "@vitejs/plugin-react": "^6.1.1",
+    "dotenv": "^17.2.3",
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2",
+    "jspdf": "^4.2.1",
+    "lucide-react": "^0.546.0",
+    "motion": "^12.23.24",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "recharts": "^3.11.3",
+    "vite": "^8.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.4.21",
+    "esbuild": "^0.25.0",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.21.0",
+    "typescript": "^7.0.2",
+    "@types/express": "^4.17.21"
+  }
+}
