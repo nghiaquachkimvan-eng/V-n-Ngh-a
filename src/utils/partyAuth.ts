@@ -58,6 +58,7 @@ export function getPartyMetadata(party: StakeholderParty): PartyMetadata {
 
 export function inferPartyFromRole(role: UserRole): StakeholderParty {
   switch (role) {
+    case 'Chủ sở hữu':
     case 'Quản trị viên':
       return 'Ban điều hành';
     case 'Quản lý dự án':

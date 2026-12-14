@@ -230,7 +230,7 @@ export const TasksView: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Filters */}
-      <div className="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="surface-card flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-1 flex-wrap items-center gap-2.5">
           <div className="relative min-w-[200px] flex-1 max-w-xs">
             <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
@@ -240,7 +240,7 @@ export const TasksView: React.FC = () => {
               onChange={(e) => setSearch(e.target.value)}
               aria-label="Tìm kiếm công việc"
               placeholder="Tìm mã hoặc tên công việc..."
-              className="w-full rounded-md border border-slate-300 py-2 pr-3 pl-9 text-sm focus:border-blue-600 focus:outline-none"
+              className="w-full rounded-lg border border-[#DCE2EC] bg-slate-50/60 py-2 pr-3 pl-9 text-sm placeholder:text-slate-400 focus:border-[#1D4ED8] focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -248,7 +248,7 @@ export const TasksView: React.FC = () => {
             aria-label="Lọc theo dự án"
             value={projectFilter}
             onChange={(e) => setProjectFilter(e.target.value)}
-            className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700"
+            className="rounded-lg border border-[#DCE2EC] bg-slate-50/60 px-3 py-2 text-sm text-slate-700 focus:border-[#1D4ED8] focus:bg-white focus:outline-none"
           >
             <option value="Tất cả">Tất cả dự án</option>
             {db.projects.map((p) => (
@@ -262,7 +262,7 @@ export const TasksView: React.FC = () => {
             aria-label="Lọc theo nhân viên"
             value={assigneeFilter}
             onChange={(e) => setAssigneeFilter(e.target.value)}
-            className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700"
+            className="rounded-lg border border-[#DCE2EC] bg-slate-50/60 px-3 py-2 text-sm text-slate-700 focus:border-[#1D4ED8] focus:bg-white focus:outline-none"
           >
             <option value="Tất cả">Tất cả nhân sự</option>
             {db.employees.map((e) => (
@@ -276,7 +276,7 @@ export const TasksView: React.FC = () => {
             aria-label="Lọc theo trạng thái công việc"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700"
+            className="rounded-lg border border-[#DCE2EC] bg-slate-50/60 px-3 py-2 text-sm text-slate-700 focus:border-[#1D4ED8] focus:bg-white focus:outline-none"
           >
             <option value="Tất cả">Tất cả trạng thái</option>
             <option value="Đang thực hiện">Đang thực hiện</option>
@@ -291,7 +291,7 @@ export const TasksView: React.FC = () => {
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1E40AF] whitespace-nowrap shrink-0"
           >
             <Plus className="h-4 w-4" />
             <span>Tạo công việc mới</span>
@@ -300,10 +300,10 @@ export const TasksView: React.FC = () => {
       </div>
 
       {/* Hierarchical Task Table */}
-      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+      <div className="surface-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+            <thead className="border-b border-[#E2E6EE] bg-slate-50/70 text-slate-500">
               <tr>
                 <th className="px-3 py-3 font-semibold">Công việc con</th>
                 <th className="px-3 py-3 font-semibold">Mã CV</th>

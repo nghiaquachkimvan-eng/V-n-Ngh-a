@@ -1,5 +1,4 @@
 import React, { useMemo } from 'react';
-import { AlertTriangle, CalendarClock, Layers, Users } from 'lucide-react';
 import {
   Bar,
   BarChart,
@@ -92,59 +91,47 @@ export const MultiProjectView: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Portfolio Summary Strip */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-            <span>Tổng dự án điều phối</span>
-            <Layers className="h-4 w-4 text-blue-600" />
+      <section aria-label="Tổng quan điều phối" className="surface-card overflow-hidden">
+        <div className="grid grid-cols-2 divide-x divide-y divide-[#E2E6EE] lg:grid-cols-4 lg:divide-y-0">
+          <div className="p-5">
+            <p className="text-xs font-medium text-slate-500">Tổng dự án điều phối</p>
+            <p className="font-display mt-2 text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums">
+              {projectMetricsList.length}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">Nhấn vào dòng để mở chi tiết</p>
           </div>
-          <p className="mt-2 font-mono text-2xl font-bold text-slate-900 tabular-nums">
-            {projectMetricsList.length}
-          </p>
-          <p className="mt-1 text-xs text-slate-500">
-            Nhấn vào dự án để mở trang quản lý chi tiết
-          </p>
-        </div>
 
-        <div className="rounded-lg border border-red-200 bg-red-50/40 p-4">
-          <div className="flex items-center justify-between text-xs font-medium text-red-700">
-            <span>Dự án chậm tiến độ</span>
-            <AlertTriangle className="h-4 w-4 text-red-600" />
+          <div className="p-5">
+            <p className="text-xs font-medium text-slate-500">Chậm tiến độ</p>
+            <p className={`font-display mt-2 text-3xl font-extrabold tracking-tight tabular-nums ${delayedProjects.length > 0 ? 'text-red-600' : 'text-emerald-700'}`}>
+              {delayedProjects.length}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">Chậm hơn kế hoạch hoặc quá hạn</p>
           </div>
-          <p className="mt-2 font-mono text-2xl font-bold text-red-600 tabular-nums">
-            {delayedProjects.length}
-          </p>
-          <p className="mt-1 text-xs text-red-600">Chậm hơn kế hoạch hoặc quá hạn</p>
-        </div>
 
-        <div className="rounded-lg border border-amber-200 bg-amber-50/40 p-4">
-          <div className="flex items-center justify-between text-xs font-medium text-amber-700">
-            <span>Dự án sắp đến hạn</span>
-            <CalendarClock className="h-4 w-4 text-amber-600" />
+          <div className="p-5">
+            <p className="text-xs font-medium text-slate-500">Sắp đến hạn</p>
+            <p className={`font-display mt-2 text-3xl font-extrabold tracking-tight tabular-nums ${dueSoonProjects.length > 0 ? 'text-amber-600' : 'text-slate-900'}`}>
+              {dueSoonProjects.length}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">Hạn kết thúc trong 20 ngày tới</p>
           </div>
-          <p className="mt-2 font-mono text-2xl font-bold text-amber-700 tabular-nums">
-            {dueSoonProjects.length}
-          </p>
-          <p className="mt-1 text-xs text-amber-700">Hạn kết thúc trong 20 ngày tới</p>
-        </div>
 
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-            <span>Xung đột lịch trình</span>
-            <Users className="h-4 w-4 text-amber-600" />
+          <div className="p-5">
+            <p className="text-xs font-medium text-slate-500">Xung đột lịch trình</p>
+            <p className={`font-display mt-2 text-3xl font-extrabold tracking-tight tabular-nums ${conflicts.length > 0 ? 'text-amber-600' : 'text-slate-900'}`}>
+              {conflicts.length}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">
+              {sharedResourceUsers.length} nhân sự dùng chung nhiều dự án
+            </p>
           </div>
-          <p className="mt-2 font-mono text-2xl font-bold text-slate-900 tabular-nums">
-            {conflicts.length}
-          </p>
-          <p className="mt-1 text-xs text-slate-500">
-            {sharedResourceUsers.length} nhân sự dùng chung nhiều dự án
-          </p>
         </div>
-      </div>
+      </section>
 
-      {/* Tool Switcher Bar: 1 màn hình = 1 công cụ */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3">
-        <div className="flex flex-wrap items-center gap-1 rounded-md bg-slate-100 p-1" role="tablist" aria-label="Công cụ điều phối đa dự án">
+      {/* Clean Underline Tool Switcher */}
+      <div className="border-b border-[#E2E6EE]">
+        <div className="flex items-center gap-6 overflow-x-auto" role="tablist" aria-label="Công cụ điều phối đa dự án">
           {MULTI_TOOLS.map((tool) => (
             <button
               key={tool.id}
@@ -152,10 +139,10 @@ export const MultiProjectView: React.FC = () => {
               role="tab"
               aria-selected={activeTool === tool.id}
               onClick={() => setActiveTool(tool.id)}
-              className={`rounded px-3 py-1.5 text-xs font-semibold whitespace-nowrap ${
+              className={`border-b-2 pb-3 text-[13px] font-semibold whitespace-nowrap shrink-0 ${
                 activeTool === tool.id
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'border-[#1D4ED8] text-[#1D4ED8]'
+                  : 'border-transparent text-slate-500 hover:text-slate-900'
               }`}
             >
               {tool.label}
@@ -166,15 +153,15 @@ export const MultiProjectView: React.FC = () => {
 
       {/* Tool 1: Master Portfolio Table */}
       {activeTool === 'table' && (
-        <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-          <div className="border-b border-slate-200 px-5 py-3.5">
-            <h2 className="text-sm font-bold text-slate-900">
-              Bảng tổng hợp tiến độ đa dự án (Nhấn vào dự án để xem chi tiết)
+        <div className="surface-card overflow-hidden">
+          <div className="border-b border-[#E2E6EE] px-5 py-3.5">
+            <h2 className="font-display text-sm font-bold text-slate-900">
+              Bảng tổng hợp tiến độ đa dự án
             </h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+              <thead className="border-b border-[#E2E6EE] bg-slate-50/70 text-slate-500">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Mã dự án</th>
                   <th className="px-4 py-3 font-semibold">Tên dự án</th>

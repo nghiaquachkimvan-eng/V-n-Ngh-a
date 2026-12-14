@@ -101,3 +101,14 @@ Các tệp xuất ra nằm trong thư mục `release/`:
 
 - **Ký số ứng dụng (Code Signing)**: Nếu triển khai nội bộ quy mô lớn để tránh cảnh báo *Windows SmartScreen* khi cài lần đầu, bổ sung chứng chỉ `.pfx` qua biến môi trường `CSC_LINK` và `CSC_KEY_PASSWORD` trước khi chạy `npm run electron:build:win`.
 - **Kiểm thử sau đóng gói trên Windows**: Cài đặt `MPMS-Setup-1.0.0-x64.exe` trên máy Windows 10/11 không kết nối Internet, tạo mới một dự án, tạo bản sao lưu `.json`, đóng hoàn toàn ứng dụng, mở lại và kiểm tra dữ liệu còn nguyên vẹn cùng tính năng Xuất/Nhập Excel.
+
+---
+
+## 7. Kết nối máy chủ đồng bộ đa bên (Tùy chọn)
+
+Khi nhiều đơn vị / nhà thầu cùng nhập liệu trên cùng một bộ dữ liệu MPMS:
+1. Triển khai máy chủ web MPMS lên Render/VPS với ổ đĩa bền vững gắn vào `DATA_DIR` (lưu `mpms.sqlite` và 14 bản sao lưu tự động hằng ngày).
+2. Thiết lập biến môi trường `JWT_SECRET`, `APP_SECRET_KEY`, `ALLOWED_ORIGINS` và giữ `DEMO_MODE=false`.
+3. Truy cập trình duyệt lần đầu để tạo **Chủ sở hữu (Owner)** duy nhất bằng tên đăng nhập và mật khẩu mạnh (không cần quét mã QR).
+4. Trên phần mềm Windows `.exe`, tại màn hình đăng nhập bấm **Máy chủ đồng bộ** (hoặc vào mục **Bảo mật & Phiên**) và nhập URL máy chủ (VD: `https://mpms.tenmien.vn`). Ứng dụng sẽ tự động đăng nhập bảo mật, đồng bộ delta thời gian thực qua SSE, cảnh báo khóa mềm khi có người đang sửa và lưu hàng đợi ngoại tuyến nếu mất mạng.
+

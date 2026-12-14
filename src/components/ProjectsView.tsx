@@ -167,7 +167,7 @@ export const ProjectsView: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Toolbar */}
-      <div className="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="surface-card flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-1 flex-wrap items-center gap-2.5">
           <div className="relative min-w-[220px] flex-1 max-w-sm">
             <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
@@ -177,7 +177,7 @@ export const ProjectsView: React.FC = () => {
               onChange={(e) => setSearch(e.target.value)}
               aria-label="Tìm kiếm dự án"
               placeholder="Tìm mã, tên dự án, quản lý..."
-              className="w-full rounded-md border border-slate-300 py-2 pr-3 pl-9 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+              className="w-full rounded-lg border border-[#DCE2EC] bg-slate-50/60 py-2 pr-3 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -185,7 +185,7 @@ export const ProjectsView: React.FC = () => {
             aria-label="Lọc theo trạng thái dự án"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-blue-600 focus:outline-none"
+            className="rounded-lg border border-[#DCE2EC] bg-slate-50/60 px-3 py-2 text-sm text-slate-700 focus:border-[#1D4ED8] focus:bg-white focus:outline-none"
           >
             <option value="Tất cả">Tất cả trạng thái</option>
             <option value="Đang thực hiện">Đang thực hiện</option>
@@ -199,7 +199,7 @@ export const ProjectsView: React.FC = () => {
             aria-label="Lọc theo mức độ ưu tiên"
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
-            className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-blue-600 focus:outline-none"
+            className="rounded-lg border border-[#DCE2EC] bg-slate-50/60 px-3 py-2 text-sm text-slate-700 focus:border-[#1D4ED8] focus:bg-white focus:outline-none"
           >
             <option value="Tất cả">Mọi ưu tiên</option>
             <option value="Cao">Ưu tiên Cao</option>
@@ -211,7 +211,7 @@ export const ProjectsView: React.FC = () => {
             aria-label="Sắp xếp dự án"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-            className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-blue-600 focus:outline-none"
+            className="rounded-lg border border-[#DCE2EC] bg-slate-50/60 px-3 py-2 text-sm text-slate-700 focus:border-[#1D4ED8] focus:bg-white focus:outline-none"
           >
             <option value="code">Sắp xếp: Mã dự án</option>
             <option value="progress">Sắp xếp: Tiến độ</option>
@@ -224,7 +224,7 @@ export const ProjectsView: React.FC = () => {
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1E40AF] whitespace-nowrap shrink-0"
           >
             <Plus className="h-4 w-4" />
             <span>Thêm dự án mới</span>
@@ -233,10 +233,10 @@ export const ProjectsView: React.FC = () => {
       </div>
 
       {/* Table */}
-      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+      <div className="surface-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs text-slate-600">
+            <thead className="border-b border-[#E2E6EE] bg-slate-50/70 text-xs text-slate-500">
               <tr>
                 <th className="px-4 py-3 font-semibold">Mã DA</th>
                 <th className="px-4 py-3 font-semibold">Tên dự án</th>
@@ -250,7 +250,7 @@ export const ProjectsView: React.FC = () => {
                 <th className="px-4 py-3 text-right font-semibold">Thao tác</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#EEF1F6]">
               {filteredList.length === 0 ? (
                 <tr>
                   <td colSpan={10} className="px-4 py-10 text-center text-sm text-slate-500">

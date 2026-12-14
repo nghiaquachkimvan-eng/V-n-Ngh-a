@@ -20,10 +20,50 @@ export type MilestoneStatus =
   | 'Trễ hạn';
 
 export type UserRole =
+  | 'Chủ sở hữu'
   | 'Quản trị viên'
   | 'Quản lý dự án'
   | 'Nhân viên'
   | 'Người xem';
+
+export type PermissionModule =
+  | 'projects'
+  | 'tasks'
+  | 'gantt'
+  | 'resources'
+  | 'milestones'
+  | 'budget'
+  | 'reports'
+  | 'users'
+  | 'audit'
+  | 'security';
+
+export type PermissionAction =
+  | 'view'
+  | 'create'
+  | 'edit'
+  | 'delete'
+  | 'export'
+  | 'importExcel'
+  | 'backup'
+  | 'restore';
+
+export type RolePermissionMatrix = Record<
+  UserRole,
+  Record<PermissionModule, Record<PermissionAction, boolean>>
+>;
+
+export type UserPermissionOverrides = Partial<
+  Record<PermissionModule, Partial<Record<PermissionAction, boolean>>>
+>;
+
+export interface SyncMetaFields {
+  version?: number;
+  updatedAt?: string;
+  updatedBy?: string;
+  updatedByOrg?: string;
+  deletedAt?: string | null;
+}
 
 export type StakeholderParty =
   | 'Ban điều hành'
@@ -34,7 +74,7 @@ export type StakeholderParty =
 
 export type ResourceType = 'Máy móc' | 'Thiết bị' | 'Phần mềm' | 'Tài chính';
 
-export interface Department {
+export interface Department extends SyncMetaFields {
   id: string;
   code: string;
   name: string;
@@ -42,7 +82,7 @@ export interface Department {
   description: string;
 }
 
-export interface Employee {
+export interface Employee extends SyncMetaFields {
   id: string;
   code: string;
   fullName: string;
@@ -55,7 +95,7 @@ export interface Employee {
   email: string;
 }
 
-export interface ResourceItem {
+export interface ResourceItem extends SyncMetaFields {
   id: string;
   code: string;
   name: string;
@@ -68,7 +108,7 @@ export interface ResourceItem {
   status: 'Sẵn sàng' | 'Đang sử dụng' | 'Bảo trì';
 }
 
-export interface Project {
+export interface Project extends SyncMetaFields {
   id: string;
   code: string;
   name: string;
@@ -84,7 +124,7 @@ export interface Project {
   updatedAt: string;
 }
 
-export interface Phase {
+export interface Phase extends SyncMetaFields {
   id: string;
   projectId: string;
   code: string;
@@ -92,7 +132,7 @@ export interface Phase {
   order: number;
 }
 
-export interface Task {
+export interface Task extends SyncMetaFields {
   id: string;
   code: string;
   name: string;
@@ -112,7 +152,7 @@ export interface Task {
   notes: string;
 }
 
-export interface Subtask {
+export interface Subtask extends SyncMetaFields {
   id: string;
   taskId: string;
   title: string;
@@ -121,7 +161,7 @@ export interface Subtask {
   dueDate: string;
 }
 
-export interface Dependency {
+export interface Dependency extends SyncMetaFields {
   id: string;
   projectId: string;
   fromTaskId: string;
@@ -129,7 +169,7 @@ export interface Dependency {
   type: 'FS' | 'SS';
 }
 
-export interface Milestone {
+export interface Milestone extends SyncMetaFields {
   id: string;
   code: string;
   name: string;
@@ -141,7 +181,7 @@ export interface Milestone {
   description: string;
 }
 
-export interface BudgetAllocation {
+export interface BudgetAllocation extends SyncMetaFields {
   id: string;
   projectId: string;
   plannedBudget: number;
@@ -153,7 +193,7 @@ export interface BudgetAllocation {
 
 export type ExpenseCategory = 'Nhân công' | 'Thiết bị' | 'Vật tư' | 'Phát sinh';
 
-export interface Expense {
+export interface Expense extends SyncMetaFields {
   id: string;
   projectId: string;
   category: ExpenseCategory;
@@ -167,6 +207,7 @@ export interface UserAccount {
   id: string;
   username: string;
   password: string;
+  email?: string;
   fullName: string;
   role: UserRole;
   partyGroup?: StakeholderParty;
@@ -174,7 +215,138 @@ export interface UserAccount {
   employeeId: string;
   assignedProjectIds: string[];
   active: boolean;
+  mustChangePassword?: boolean;
+  totpEnabled?: boolean;
+  lockedUntil?: string | null;
+  permissionOverrides?: UserPermissionOverrides;
+  createdAt?: string;
+  updatedAt?: string;
+  version?: number;
 }
+
+export interface Session {
+  id: string;
+  userId: string;
+  username: string;
+  fullName: string;
+  role: UserRole;
+  ip: string;
+  deviceLabel: string;
+  createdAt: string;
+  lastSeenAt: string;
+  expiresAt: string;
+  isCurrent: boolean;
+}
+
+export interface SecuritySettings {
+  require2faAll: boolean;
+  sessionTimeoutHours: number;
+  maxLoginAttempts: number;
+  lockoutMinutes: number;
+  auditRetentionMonths: number;
+  demoMode: boolean;
+}
+
+export interface SecurityAlertItem {
+  id: string;
+  severity: 'critical' | 'warning' | 'info';
+  category: string;
+  title: string;
+  message: string;
+  userId?: string | null;
+  ip?: string | null;
+  createdAt: string;
+  read: boolean;
+}
+
+export interface AuditDiffField {
+  field: string;
+  before: unknown;
+  after: unknown;
+}
+
+export interface AuditLogEntry {
+  seq: number;
+  id: string;
+  timestampUtc: string;
+  userId: string;
+  userName: string;
+  userRole: string;
+  ip: string;
+  userAgent: string;
+  action: string;
+  module: string;
+  entityType: string;
+  entityId: string;
+  entityName: string;
+  projectId: string | null;
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown> | null;
+  diff: AuditDiffField[];
+  result: 'success' | 'failure';
+  requestId: string;
+  prevHash: string;
+  hash: string;
+}
+
+export type SyncCollectionName =
+  | 'departments'
+  | 'employees'
+  | 'resources'
+  | 'projects'
+  | 'phases'
+  | 'tasks'
+  | 'subtasks'
+  | 'dependencies'
+  | 'milestones'
+  | 'budgets'
+  | 'expenses';
+
+export interface SyncChange {
+  collection: SyncCollectionName;
+  id: string;
+  op: 'upsert' | 'delete';
+  baseVersion: number;
+  baseData?: Record<string, unknown> | null;
+  data?: Record<string, unknown> | null;
+  forceOverwrite?: boolean;
+  queuedAt?: string;
+}
+
+export interface SyncConflict {
+  collection: SyncCollectionName;
+  id: string;
+  projectId: string | null;
+  label: string;
+  conflictingFields: string[];
+  localData: Record<string, unknown>;
+  serverData: Record<string, unknown>;
+  serverVersion: number;
+  serverUpdatedAt: string;
+  serverUpdatedBy: string;
+  serverUpdatedByOrg: string;
+}
+
+export interface SoftLockInfo {
+  key: string;
+  collection: SyncCollectionName;
+  id: string;
+  userId: string;
+  userName: string;
+  organization: string;
+  expiresAt: string;
+}
+
+export interface OnlineUserInfo {
+  userId: string;
+  userName: string;
+  role: string;
+  organization: string;
+  clientId: string;
+  connectedAt: string;
+}
+
+export type SyncConnectionState = 'synced' | 'syncing' | 'offline' | 'conflict';
 
 export interface ActivityLog {
   id: string;
@@ -224,7 +396,10 @@ export type AppRoute =
   | 'budget'
   | 'alerts'
   | 'reports'
-  | 'users';
+  | 'users'
+  | 'permissions'
+  | 'audit'
+  | 'security';
 
 export interface AppDatabaseSnapshot {
   departments: Department[];

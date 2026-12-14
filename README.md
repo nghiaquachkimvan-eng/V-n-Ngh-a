@@ -1,54 +1,55 @@
 # Multi-Project Management System (MPMS)
 
-**Hệ thống Quản lý Tiến độ Đa Dự án Chuyên nghiệp** — ứng dụng quản trị dự án toàn diện bằng tiếng Việt, chạy được cả trên **trình duyệt web** và đóng gói thành **phần mềm Desktop Windows (`.exe`)** bằng Electron.
+**Hệ thống Quản lý Tiến độ Đa Dự án Chuyên nghiệp** — ứng dụng quản trị dự án toàn diện bằng tiếng Việt, chạy được cả trên **trình duyệt web** (với máy chủ bảo mật Express + SQLite + SSE thời gian thực) và đóng gói thành **phần mềm Desktop Windows (`.exe`)** bằng Electron.
 
 ## Tính năng chính
 
-- **Tổng quan đa dự án (Dashboard & Multi-Project):** Theo dõi KPI dự án, công việc, ngân sách, tiến độ kế hoạch vs thực tế, cảnh báo chậm tiến độ và phát hiện xung đột/quá tải nhân sự liên dự án.
-- **Quản lý Dự án & Công việc phân cấp:** Phân rã `Dự án → Giai đoạn → Công việc → Công việc con`, quản lý phụ thuộc tiền nhiệm (FS), sao chép dự án/công việc, tính thời lượng ngày làm việc và tỷ lệ hoàn thành có trọng số.
-- **Biểu đồ Gantt tương tác:** Kéo/điều chỉnh lịch trình công việc, hiển thị phụ thuộc, thanh tiến độ và mốc quan trọng.
-- **Nguồn lực, Mốc tiến độ & Ngân sách:** Quản lý phòng ban, nhân sự, tài nguyên, kế hoạch ngân sách, khoản chi thực tế và kiểm soát vượt chi.
-- **Cảnh báo tự động & Nhật ký:** 7 nhóm cảnh báo tiến độ/quá tải/ngân sách và nhật ký thay đổi dữ liệu theo phân quyền 4 vai trò (`Quản trị viên`, `Quản lý dự án`, `Nhân viên`, `Người xem`).
-- **Báo cáo, Excel & PDF:** Xuất sổ làm việc Excel **10 sheet**, nhập dữ liệu `.xlsx` có kiểm tra lỗi, và xuất báo cáo PDF/PNG.
-- **Lưu trữ ngoại tuyến & Sao lưu/Phục hồi:** Lưu bền vững cục bộ bằng **IndexedDB** (hoạt động không cần Internet), hỗ trợ tạo bản sao lưu và phục hồi toàn hệ thống qua tệp `.json`.
+- **Tổng quan đa dự án (Dashboard & Multi-Project):** KPI dự án, công việc, ngân sách, tiến độ kế hoạch vs thực tế, phát hiện chậm tiến độ và quá tải nhân sự.
+- **Quản lý Dự án & Công việc phân cấp:** Phân rã `Dự án → Giai đoạn → Công việc → Công việc con`, phụ thuộc tiền nhiệm (FS), sao chép dự án/công việc.
+- **Biểu đồ Gantt tương tác:** Điều chỉnh lịch trình, phụ thuộc, thanh tiến độ và mốc quan trọng.
+- **Nguồn lực, Mốc tiến độ & Ngân sách:** Quản lý phòng ban, nhân sự, tài nguyên, kế hoạch ngân sách và khoản chi thực tế (phân quyền chỉ hiển thị với vai trò được phép).
+- **Bảo mật & Phân quyền cấp doanh nghiệp:**
+  - **Thứ bậc 5 vai trò:** `Chủ sở hữu` (duy nhất 1 tài khoản) > `Quản trị viên` > `Quản lý dự án` > `Nhân viên` > `Người xem`.
+  - **Ma trận phân quyền động:** Chỉnh theo vai trò và ghi đè theo từng người dùng cho 10 module × 8 hành động, thực thi trực tiếp ở middleware Express phía máy chủ.
+  - **Xác thực phía server:** Bcrypt (cost 12), mật khẩu mạnh ≥ 10 ký tự, khóa tạm 15 phút sau 5 lần sai, JWT + Cookie `HttpOnly; SameSite=Strict`, xác thực lại bằng mật khẩu (`Re-Auth`) cho mọi thao tác nhạy cảm.
+  - **Đồng bộ đa bên thời gian thực (Delta Sync & SQLite):** Lưu trữ bền vững trong `DATA_DIR/mpms.sqlite`, sao lưu tự động hằng ngày (giữ 14 bản), tự động gộp khác trường, hộp thoại **Giải quyết xung đột** khi sửa trùng trường, xóa mềm (`deletedAt`), hàng đợi ngoại tuyến IndexedDB, trạng thái trực tuyến và khóa mềm 2 phút.
+  - **Nhật ký kiểm toán bất biến (Audit Log):** Ghi tại server kèm trigger SQLite chặn `UPDATE`/`DELETE`, nối chuỗi băm SHA-256 có nút **Kiểm tra toàn vẹn nhật ký**, che trường nhạy cảm và xuất CSV có ghi nhật ký.
+- **Báo cáo, Excel & PDF:** Xuất sổ làm việc Excel 10 sheet, nhập `.xlsx`, xuất PDF/PNG và sao lưu/phục hồi `.json`.
 
-## Cấu trúc thư mục
+## Biến môi trường cấu hình
 
-```text
-├── .github/workflows/build-windows-exe.yml  # Workflow tự động build .exe trên GitHub Actions
-├── electron/                                # Tiến trình chính (main.cjs), preload (preload.cjs) và biểu tượng (resources/icon.ico)
-├── src/                                     # Mã nguồn React + TypeScript + Tailwind CSS
-├── build-windows-exe.bat                    # Script build .exe nhanh trên Windows 10/11
-├── electron-builder.yml                     # Cấu hình trình cài đặt NSIS & bản Portable
-├── HUONG_DAN_DONG_GOI_WINDOWS_EXE.md        # Hướng dẫn đóng gói phần mềm Windows chi tiết
-└── package.json                             # Cấu hình phụ thuộc và các lệnh build
+Sao chép `.env.example` thành `.env` và cấu hình trước khi chạy thật:
+
+```env
+JWT_SECRET="chuoi-bi-mat-ngau-nhien-toi-thieu-32-ky-tu"
+APP_SECRET_KEY="khoa-ma-hoa-aes-256-gcm-toi-thieu-32-ky-tu"
+DATA_DIR="./.data"
+DEMO_MODE="false"
+ALLOWED_ORIGINS="https://mpms.tenmien.vn"
 ```
 
-## Chạy thử phiên bản Web
+> Lưu ý: Tạo khóa ngẫu nhiên an toàn bằng `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+
+## Chạy thử & Kiểm thử
 
 ```bash
 npm install
-npm run dev
+npm test       # Chạy kiểm thử bảo mật, 2FA, RBAC, audit log và đồng bộ delta
+npm run dev    # Khởi chạy server Express + Vite tại http://localhost:3000
 ```
 
-Mở trình duyệt tại `http://localhost:3000`.
+Ở lần chạy đầu tiên (khi chưa có Chủ sở hữu), ứng dụng tự động mở màn hình **Khởi tạo tài khoản Chủ sở hữu** để tạo tài khoản quản trị cao nhất bằng tên đăng nhập và mật khẩu mạnh (không cần quét mã QR). Sau khi thiết lập xong, đường dẫn thiết lập sẽ tự khóa vĩnh viễn.
 
-## Đóng gói thành ứng dụng Windows (.exe)
+## Triển khai Web (Render / VPS)
 
-### Cách 1: Tự động trên GitHub (Khuyên dùng)
-1. Đẩy mã nguồn này lên repository GitHub (nhánh `main` hoặc `master`).
-2. Vào tab **Actions** trên GitHub — workflow **Build Windows Desktop (.exe)** sẽ tự động chạy trên máy chủ `windows-latest` (hoặc bấm **Run workflow** thủ công).
-3. Khi hoàn tất, tải xuống mục **Artifacts → `MPMS-Windows-Installers`** để nhận 2 tệp:
-   - `MPMS-Setup-1.0.0-x64.exe` (Trình cài đặt Windows 10/11 tiếng Việt)
-   - `MPMS-Portable-1.0.0-x64.exe` (Bản chạy ngay không cần cài đặt)
+1. Khởi tạo dịch vụ Node.js với lệnh build `npm install && npm run build` và lệnh chạy `npx tsx server.ts` (hoặc `npm start` sau khi cấu hình runtime hỗ trợ TypeScript).
+2. Gắn ổ đĩa bền vững (**Persistent Disk**) vào đúng đường dẫn của `DATA_DIR` (ví dụ `/var/data/mpms`) để giữ nguyên `mpms.sqlite` và 14 bản sao lưu tự động.
+3. Cấu hình đầy đủ `JWT_SECRET`, `APP_SECRET_KEY`, `ALLOWED_ORIGINS` (HTTPS) và giữ `DEMO_MODE=false`.
 
-### Cách 2: Đóng gói trực tiếp trên máy Windows 10/11
-Yêu cầu máy đã cài **Node.js 20 LTS** trở lên, sau đó nhấp đúp tệp **`build-windows-exe.bat`** hoặc chạy:
+## Đóng gói ứng dụng Windows (`.exe`)
 
-```bash
-npm install
-npm install --no-save electron electron-builder
-npm run electron:build:win
-```
+1. Đẩy mã nguồn lên GitHub nhánh `main` để GitHub Actions tự chạy workflow **Build Windows Desktop (.exe)** và tải tệp trong **Artifacts → `MPMS-Windows-Installers`**.
+2. Hoặc chạy `build-windows-exe.bat` trực tiếp trên máy Windows 10/11 đã cài Node.js 20 LTS.
+3. Trong ứng dụng `.exe`, người dùng có thể dùng **chế độ ngoại tuyến cục bộ (IndexedDB)** hoặc bấm **Máy chủ đồng bộ** ở màn hình đăng nhập / mục **Bảo mật & Phiên** để nhập URL máy chủ MPMS (ví dụ `https://mpms.tenmien.vn`) và đồng bộ dữ liệu đa bên thời gian thực.
 
-Tệp `.exe` đầu ra nằm trong thư mục `release/`. Xem thêm chi tiết tại [`HUONG_DAN_DONG_GOI_WINDOWS_EXE.md`](./HUONG_DAN_DONG_GOI_WINDOWS_EXE.md).
+Xem thêm chi tiết tại [`HUONG_DAN_DONG_GOI_WINDOWS_EXE.md`](./HUONG_DAN_DONG_GOI_WINDOWS_EXE.md).

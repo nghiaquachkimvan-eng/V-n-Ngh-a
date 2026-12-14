@@ -228,7 +228,7 @@ export const GanttView: React.FC = () => {
             aria-label="Lọc Gantt theo nhân viên"
             value={employeeFilter}
             onChange={(e) => setEmployeeFilter(e.target.value)}
-            className="max-w-[165px] rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-800"
+            className="max-w-[165px] rounded-lg border border-[#DCE2EC] bg-slate-50/60 px-2.5 py-2 text-xs font-medium text-slate-800 focus:border-[#1D4ED8] focus:bg-white focus:outline-none"
           >
             <option value="Tất cả">Tất cả nhân sự</option>
             {db.employees.map((e) => (
@@ -239,7 +239,7 @@ export const GanttView: React.FC = () => {
           </select>
 
           {/* Zoom granularity */}
-          <div className="flex items-center gap-1 rounded-md bg-slate-100 p-1" role="group" aria-label="Chế độ xem thời gian">
+          <div className="flex items-center gap-0.5 rounded-lg bg-slate-100 p-1" role="group" aria-label="Chế độ xem thời gian">
             {(Object.keys(ZOOM_LABELS) as ZoomMode[]).map((mode) => (
               <button
                 key={mode}
@@ -248,9 +248,9 @@ export const GanttView: React.FC = () => {
                   setZoomMode(mode);
                   setScaleMultiplier(1);
                 }}
-                className={`rounded px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                className={`rounded-md px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${
                   zoomMode === mode
-                    ? 'bg-white text-slate-900 shadow-sm'
+                    ? 'bg-white text-slate-900 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -264,7 +264,7 @@ export const GanttView: React.FC = () => {
               type="button"
               onClick={() => setScaleMultiplier((s) => Math.max(0.6, +(s - 0.2).toFixed(1)))}
               aria-label="Thu nhỏ biểu đồ Gantt"
-              className="rounded-md border border-slate-300 p-1.5 text-slate-700 hover:bg-slate-50"
+              className="rounded-lg border border-[#DCE2EC] bg-white p-1.5 text-slate-700 hover:bg-slate-50"
             >
               <ZoomOut className="h-4 w-4" />
             </button>
@@ -272,7 +272,7 @@ export const GanttView: React.FC = () => {
               type="button"
               onClick={() => setScaleMultiplier((s) => Math.min(2, +(s + 0.2).toFixed(1)))}
               aria-label="Phóng to biểu đồ Gantt"
-              className="rounded-md border border-slate-300 p-1.5 text-slate-700 hover:bg-slate-50"
+              className="rounded-lg border border-[#DCE2EC] bg-white p-1.5 text-slate-700 hover:bg-slate-50"
             >
               <ZoomIn className="h-4 w-4" />
             </button>
@@ -283,7 +283,7 @@ export const GanttView: React.FC = () => {
           <button
             type="button"
             onClick={handleExportPng}
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE2EC] bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap"
           >
             <FileImage className="h-3.5 w-3.5" />
             <span>Xuất ảnh PNG</span>
@@ -291,7 +291,7 @@ export const GanttView: React.FC = () => {
           <button
             type="button"
             onClick={handleExportPdf}
-            className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1220] px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 whitespace-nowrap"
           >
             <Download className="h-3.5 w-3.5" />
             <span>Xuất Gantt PDF</span>
@@ -300,18 +300,18 @@ export const GanttView: React.FC = () => {
       </div>
 
       {/* Legend */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-600">
+      <div className="surface-card flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-xs text-slate-600">
         <div className="flex flex-wrap items-center gap-4">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-4 rounded-sm bg-blue-600" />
+            <span className="h-2.5 w-3.5 rounded-sm bg-[#1D4ED8]" />
             <span>Đúng hạn / Đang thực hiện</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-4 rounded-sm bg-emerald-600" />
+            <span className="h-2.5 w-3.5 rounded-sm bg-emerald-600" />
             <span>Hoàn thành 100%</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-4 rounded-sm bg-red-600" />
+            <span className="h-2.5 w-3.5 rounded-sm bg-red-600" />
             <span>Quá hạn / Chậm tiến độ</span>
           </span>
           <span className="inline-flex items-center gap-1.5">

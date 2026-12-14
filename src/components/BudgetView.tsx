@@ -112,40 +112,47 @@ export const BudgetView: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Portfolio Budget Summary */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <p className="text-xs text-slate-500">Tổng ngân sách dự kiến</p>
-          <p className="mt-1.5 font-mono text-xl font-bold text-slate-900 tabular-nums">
-            {formatVND(totalPlanned)}
-          </p>
-          <p className="mt-1 text-xs text-slate-500">{formatCompactVND(totalPlanned)}</p>
+      <section aria-label="Tổng hợp ngân sách" className="surface-card overflow-hidden">
+        <div className="grid grid-cols-1 divide-y divide-[#E2E6EE] sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+          <div className="p-5">
+            <p className="text-xs font-medium text-slate-500">Tổng ngân sách dự kiến</p>
+            <p className="font-display mt-2 text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums">
+              {formatCompactVND(totalPlanned)}
+            </p>
+            <p className="mt-1 font-mono text-[11px] text-slate-400 tabular-nums">{formatVND(totalPlanned)}</p>
+          </div>
+          <div className="p-5">
+            <p className="text-xs font-medium text-slate-500">Tổng chi phí thực tế</p>
+            <p className="font-display mt-2 text-2xl font-extrabold tracking-tight text-[#1D4ED8] tabular-nums">
+              {formatCompactVND(totalActual)}
+            </p>
+            <p className="mt-1 font-mono text-[11px] text-slate-400 tabular-nums">{formatVND(totalActual)}</p>
+          </div>
+          <div className="p-5">
+            <p className="text-xs font-medium text-slate-500">Chênh lệch ngân sách</p>
+            <p
+              className={`font-display mt-2 text-2xl font-extrabold tracking-tight tabular-nums ${
+                totalVariance < 0 ? 'text-red-600' : 'text-emerald-700'
+              }`}
+            >
+              {formatCompactVND(totalVariance)}
+            </p>
+            <p className="mt-1 font-mono text-[11px] text-slate-400 tabular-nums">{formatVND(totalVariance)}</p>
+          </div>
+          <div className="p-5">
+            <p className="text-xs font-medium text-slate-500">Tỷ lệ giải ngân</p>
+            <p className="font-display mt-2 text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums">
+              {totalUtilPct}%
+            </p>
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+              <div
+                className={`h-full rounded-full ${totalUtilPct > 100 ? 'bg-red-500' : 'bg-[#1D4ED8]'}`}
+                style={{ width: `${Math.min(100, totalUtilPct)}%` }}
+              />
+            </div>
+          </div>
         </div>
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <p className="text-xs text-slate-500">Tổng chi phí thực tế</p>
-          <p className="mt-1.5 font-mono text-xl font-bold text-blue-700 tabular-nums">
-            {formatVND(totalActual)}
-          </p>
-          <p className="mt-1 text-xs text-slate-500">{formatCompactVND(totalActual)}</p>
-        </div>
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <p className="text-xs text-slate-500">Chênh lệch ngân sách</p>
-          <p
-            className={`mt-1.5 font-mono text-xl font-bold tabular-nums ${
-              totalVariance < 0 ? 'text-red-600' : 'text-emerald-700'
-            }`}
-          >
-            {formatVND(totalVariance)}
-          </p>
-          <p className="mt-1 text-xs text-slate-500">Dự kiến - Thực tế</p>
-        </div>
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <p className="text-xs text-slate-500">Tỷ lệ giải ngân toàn hệ thống</p>
-          <p className="mt-1.5 font-mono text-2xl font-bold text-slate-900 tabular-nums">
-            {totalUtilPct}%
-          </p>
-          <p className="mt-1 text-xs text-slate-500">Thực tế / Dự kiến × 100%</p>
-        </div>
-      </div>
+      </section>
 
       {/* Tool Switcher Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3">

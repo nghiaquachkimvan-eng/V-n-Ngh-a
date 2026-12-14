@@ -5,9 +5,11 @@
 
 import React from 'react';
 import { AlertsLogsView } from './components/AlertsLogsView';
+import { AuditLogView } from './components/AuditLogView';
 import { BackupRestoreModal } from './components/BackupRestoreModal';
 import { BudgetView } from './components/BudgetView';
 import { ConfirmModal } from './components/ConfirmModal';
+import { ConflictResolveModal } from './components/ConflictResolveModal';
 import { DashboardView } from './components/DashboardView';
 import { ExcelImportModal } from './components/ExcelImportModal';
 import { GanttView } from './components/GanttView';
@@ -15,17 +17,31 @@ import { Layout } from './components/Layout';
 import { LoginScreen } from './components/LoginScreen';
 import { MilestonesView } from './components/MilestonesView';
 import { MultiProjectView } from './components/MultiProjectView';
+import { PermissionMatrixView } from './components/PermissionMatrixView';
 import { ProjectDetailView } from './components/ProjectDetailView';
 import { ProjectsView } from './components/ProjectsView';
 import { ReportsView } from './components/ReportsView';
 import { ResourcesView } from './components/ResourcesView';
+import { SecuritySettingsView } from './components/SecuritySettingsView';
+import { SetupOwnerScreen } from './components/SetupOwnerScreen';
 import { TasksView } from './components/TasksView';
 import { ToastContainer } from './components/ToastContainer';
 import { UsersView } from './components/UsersView';
 import { AppProvider, useApp } from './context/AppContext';
 
 const MainShell: React.FC = () => {
-  const { loading, activeUser, route } = useApp();
+  const {
+    loading,
+    serverMode,
+    needsSetup,
+    activeUser,
+    route,
+    completeServerLogin,
+    syncConflicts,
+    conflictModalOpen,
+    setConflictModalOpen,
+    resolveConflict,
+  } = useApp();
 
   if (loading) {
     return (
@@ -37,6 +53,15 @@ const MainShell: React.FC = () => {
           </p>
         </div>
       </div>
+    );
+  }
+
+  if (serverMode && needsSetup) {
+    return (
+      <>
+        <SetupOwnerScreen onSetupComplete={(payload) => void completeServerLogin(payload)} />
+        <ToastContainer />
+      </>
     );
   }
 
@@ -75,6 +100,12 @@ const MainShell: React.FC = () => {
         return <ReportsView />;
       case 'users':
         return <UsersView />;
+      case 'permissions':
+        return <PermissionMatrixView />;
+      case 'audit':
+        return <AuditLogView />;
+      case 'security':
+        return <SecuritySettingsView />;
     }
   };
 
@@ -84,6 +115,13 @@ const MainShell: React.FC = () => {
       <ExcelImportModal />
       <BackupRestoreModal />
       <ConfirmModal />
+      {conflictModalOpen && (
+        <ConflictResolveModal
+          conflicts={syncConflicts}
+          onResolve={resolveConflict}
+          onClose={() => setConflictModalOpen(false)}
+        />
+      )}
       <ToastContainer />
     </>
   );
